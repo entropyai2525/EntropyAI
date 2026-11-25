@@ -144,7 +144,29 @@ let introDelay = 0;
 // ---- Words light up as you scroll; project cards shrink as the next one stacks on top
 const words = [...document.querySelectorAll(".word")];
 const projects = [...document.querySelectorAll(".proj")];
+const rowList = document.querySelector(".rows"), rows = [...rowList.children];
+const noHover = matchMedia("(hover: none)");
+const steps = [...document.querySelectorAll(".steps li")], screens = [...document.querySelectorAll("a.browser")];
+function spotlight() {
+  const line = innerHeight * .55;
+  // process cards: the one at the middle line; if several sit side by side, scrolling walks through them
+  const row = steps.filter((li) => { const r = li.getBoundingClientRect(); return r.top <= line && r.bottom > line; });
+  let step = null;
+  if (row.length) { const r = row[0].getBoundingClientRect(); step = row[Math.floor((line - r.top) / r.height * row.length)] || row[row.length - 1]; }
+  steps.forEach((li) => li.classList.toggle("on", noHover.matches && li === step));
+  // project previews: tilt while near the middle of the screen and not covered by the next card
+  screens.forEach((el) => {
+    const r = el.getBoundingClientRect(), mid = r.top + r.height / 2, next = el.closest(".proj").nextElementSibling;
+    const open = !next || next.getBoundingClientRect().top > mid;
+    el.classList.toggle("on", noHover.matches && open && mid > innerHeight * .25 && mid < innerHeight * .8);
+  });
+}
 function onMove() {
+  spotlight();
+  // on touch screens, highlight whichever service is crossing the middle of the screen
+  const active = noHover.matches && rows.find((li) => { const r = li.getBoundingClientRect(); return r.top <= innerHeight * .55 && r.bottom > innerHeight * .55; });
+  rows.forEach((li) => li.classList.toggle("on", li === active));
+  rowList.classList.toggle("live", !!active);
   words.forEach((w) => w.classList.toggle("lit", w.getBoundingClientRect().top < innerHeight * .72));
   projects.forEach((card, i) => {
     const next = projects[i + 1];

@@ -1,5 +1,6 @@
 # local option previews, not part of the site
 preview/
+.wrangler/
 # internal research notes (repo is public)
 website-feedback-summary.md
 website-inspiration-list.md
