@@ -21,8 +21,11 @@ document.getElementById("form").addEventListener("submit", (e) => {
     `.\nI need: ${f.get("kind")} (timeline: ${f.get("when")})` +
     (f.get("need") ? `\nDetails: ${f.get("need")}` : "") + refNote;
   const subject = `${f.get("kind")} enquiry from ${f.get("name")}`;
-  // mail apps expect CRLF line breaks in mailto bodies
-  location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg.replace(/\n/g, "\r\n"))}`;
+  const su = encodeURIComponent(subject);
+  const body = encodeURIComponent(msg.replace(/\n/g, "\r\n")); // mail apps expect CRLF line breaks
+  // phones open their mail app; desktops often have none set up for mailto, so they get Gmail in a new tab
+  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) location.href = `mailto:${EMAIL}?subject=${su}&body=${body}`;
+  else window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}&su=${su}&body=${body}`, "_blank", "noopener");
 });
 
 
