@@ -1,5 +1,6 @@
 // ====== EDIT THIS ======
 const WHATSAPP_NUMBER = "917039786920"; // country code + number, digits only
+const EMAIL = "hello.entropyai@gmail.com"; // the contact form sends here (also written in index.html)
 // =======================
 
 const wa = (text) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
@@ -19,7 +20,9 @@ document.getElementById("form").addEventListener("submit", (e) => {
   const msg = `Hi EntropyAI, I'm ${f.get("name")}` + (f.get("business") ? ` from ${f.get("business")}` : "") +
     `.\nI need: ${f.get("kind")} (timeline: ${f.get("when")})` +
     (f.get("need") ? `\nDetails: ${f.get("need")}` : "") + refNote;
-  window.open(wa(msg), "_blank", "noopener");
+  const subject = `${f.get("kind")} enquiry from ${f.get("name")}`;
+  // mail apps expect CRLF line breaks in mailto bodies
+  location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg.replace(/\n/g, "\r\n"))}`;
 });
 
 
